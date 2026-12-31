@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+<title>LayerCut · Review a surface correction</title>
+<style>
+:root{color-scheme:dark;--fg:#f2f6f3;--muted:#a6b4ba;--ink:#0b151a;--line:#34505d;--accent:#64e4c0;--pending:#ffae61}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--fg);font:16px/1.55 system-ui,-apple-system,sans-serif}
+main{max-width:1130px;padding:1.3rem min(4vw,40px) 3rem;margin:auto}header,.toolbar,.keys,footer,.status{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:.9rem}.name{letter-spacing:.15em;text-transform:uppercase;font-size:.85rem;font-weight:750;color:var(--accent)}
+.tag,output,.mono{font:13px/1.5 ui-monospace,SFMono-Regular,monospace}h1{font-size:clamp(1.5rem,3.3vw,2.15rem);margin:1.25rem 0 .25rem;letter-spacing:-.03em;line-height:1.2}p{margin:.5rem 0;color:var(--muted)}button,input{font:inherit}button{border-radius:7px;background:#13252f;border:1px solid #466272;color:var(--fg);padding:.4rem .8rem;cursor:pointer;min-height:44px}button:hover{background:#213f4f}button:focus-visible,input:focus-visible{outline:3px solid #a6fcde;outline-offset:3px}button:disabled{opacity:.4;cursor:default}.primary{background:var(--accent);border-color:var(--accent);color:#03211b;font-weight:700}.primary:hover{background:#adf3de}.toolbar{margin:1.15rem 0 .65rem}.toolbar input{flex:1;width:30%;min-width:100px;accent-color:var(--accent)}#zTitle{min-width:7rem;font-size:1rem}#slice{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0;background:#081015;border:1px solid #29434f;border-radius:8px;overflow:hidden}figcaption{font-size:.86rem;color:#cbdadd;border-bottom:1px solid #213a45;padding:.5rem .7rem;background:#11222a}canvas{image-rendering:pixelated;width:100%;height:100%;position:absolute;left:0;top:0}.screen{position:relative}#edit{cursor:crosshair;touch-action:none}.keys{gap:.5rem 1.1rem;color:#c8d6dc;font-size:.85rem;margin-top:.6rem}.key:before{content:"";display:inline-block;width:.65rem;height:.65rem;background:var(--col);border:1px solid #ffffff66;border-radius:2px;margin-right:.38rem}.status{margin:1rem 0;justify-content:space-between}#counts{color:var(--accent)}footer{border-top:1px solid var(--line);margin-top:1.25rem;padding-top:1.1rem}#inspect{display:block;min-height:1.7rem;color:#d4e4ed;margin-top:.5rem}.tip{max-width:85ch;font-size:.9rem}#editInfo{color:var(--pending)}@media(max-width:650px){#slice{grid-template-columns:1fr}button{font-size:.9rem}.toolbar{gap:.4rem}.toolbar input{min-width:5rem}#zTitle{min-width:6rem}.tag{font-size:.72rem}}
+</style>
+<main>
+<header><div class="name">LayerCut <span style="color:#8ea4ac">/</span> surface review</div><span class="tag">PRIVATE · LOCAL DATA</span></header>
+<h1>Check the gap between sheets</h1>
+<p>Compare the scan and its annotation. Mark only the proposed surface voxels you would remove. Each plane starts with no selections.</p>
+<div class="toolbar"><output id="zTitle" for="sliceAt"></output><button id="prev" aria-label="Previous slice">←</button><input id="sliceAt" type="range" aria-label="Slice"><button id="next" aria-label="Next slice">→</button><button id="seed">Marked plane</button></div>
+<div id="slice">
+<figure><figcaption>Source CT · local contrast</figcaption><div class="screen"><canvas id="scan" aria-label="CT slice"></canvas></div></figure>
+<figure><figcaption>Surface annotation · click an orange voxel to select it</figcaption><div class="screen"><canvas id="edit" aria-label="Proposed removals. Click or drag to mark the voxels to remove."></canvas></div></figure>
+</div>
+<div class="keys"><span class="key" style="--col:#669aba">Surface</span><span class="key" style="--col:#ffae61">Proposed</span><span class="key" style="--col:#64e4c0">Selected for removal</span><span class="key" style="--col:#9b79ab">Ignore</span></div>
+<output id="inspect">Move over either panel to inspect voxel values.</output>
+<div class="status"><output id="editInfo" aria-live="polite"></output><output id="counts"></output></div>
+<div class="toolbar"><button id="accept">Select this plane</button><button id="clear">Clear this plane</button><button id="view">Preview result</button><button id="reset">Undo last change</button></div>
+<p class="tip">Use the arrow keys to step through the stack. Drag across proposals to select or deselect them. A dark region can have several causes. Check adjacent planes and leave questionable changes unselected. The preview keeps all unselected surface voxels.</p>
+<footer><button class="primary" id="save" disabled>Save selection</button><span id="feedback" class="mono" role="status">The original TIFF is untouched.</span></footer>
+<p class="tip">The selection file contains coordinates and a proposal identifier. Apply it to a separate TIFF with the command in the guide. Keep this page private because it contains scan and annotation data.</p>
+</main>
+<script>
+"use strict"
+const rec = /*LOCAL_VOLUME*/
+const id = key => document.getElementById(key)
+const decode = data => Uint8Array.from(atob(data), c=>c.charCodeAt(0))
+const [depth,height,width] = rec.shape, area=height*width, end=rec.start+depth-1
+const ct=decode(rec.scan), labels=decode(rec.label), proposed=decode(rec.proposal)
+const selected=new Uint8Array(ct.length), historyEdits=[]
+const dim="zyx".indexOf(rec.axis), src=id("scan"), dst=id("edit"), slider=id("sliceAt")
+let cursor=rec.index, drag=null, preview=false
+let low=255, high=0
+for(let i=0;i<ct.length;++i)if(ct[i]){low=Math.min(low,ct[i]);high=Math.max(high,ct[i])}
+if(high<=low){low=0;high=255}
+for(const c of [src,dst]){c.width=width;c.height=height;c.parentElement.style.aspectRatio=width+"/"+height}
+slider.min=rec.start;slider.max=end
+const flat=(z,y,x)=>(z-rec.start)*area+y*width+x
+function point(i){
+ const xy=[Math.floor((i%area)/width)+rec.origin[0],i%width+rec.origin[1]]
+ xy.splice(dim,0,Math.floor(i/area)+rec.start)
+ return xy
+}
+function update(){
+ const offset=(cursor-rec.start)*area
+ let n=0,kept=0,total=0
+ for(const flag of selected)total+=flag
+ const raw=src.getContext("2d"), scene=dst.getContext("2d")
+ const im=raw.createImageData(width,height), mask=scene.createImageData(width,height)
+ for(let i=0;i<area;++i){
+  const j=offset+i, value=Math.max(0,Math.min(255,Math.round(255*(ct[j]-low)/(high-low))))
+  let color=null
+  if(labels[j]===1 && !(preview && selected[j]))color=[102,154,186,.60]
+  if(labels[j]===2)color=[155,121,171,.58]
+  if(proposed[j]){
+   n++;kept+=selected[j]
+   if(!preview)color=selected[j]?[100,228,192,.94]:[255,174,97,.94]
+  }
+  for(let a=0;a<3;a++){im.data[4*i+a]=value;mask.data[4*i+a]=color?color[3]*color[a]+(1-color[3])*value:value}
+  im.data[4*i+3]=mask.data[4*i+3]=255
+ }
+ raw.putImageData(im,0,0);scene.putImageData(mask,0,0)
+ slider.value=cursor
+ id("zTitle").textContent=rec.axis.toUpperCase()+" "+cursor+(rec.marked.includes(cursor)?" · seed":"")
+ id("editInfo").textContent=kept+" of "+n+" selected on this plane"
+ id("counts").textContent=total+" selected in the volume"
+ id("prev").disabled=cursor===rec.start
+ id("next").disabled=cursor===end
+ id("save").disabled=!total
+ id("reset").disabled=!historyEdits.length
+ id("view").textContent=preview?"Show proposals":"Preview result"
+ id("accept").disabled=preview||kept===n
+ id("clear").disabled=preview||!kept
+ dst.style.cursor=preview?"default":"crosshair"
+}
+function done(){if(drag && drag.changes.length){historyEdits.push([cursor,drag.changes]);if(historyEdits.length>100)historyEdits.shift()}drag=null}
+function go(z){done();cursor=Math.max(rec.start,Math.min(end,z));update()}
+function toggle(indices,flag){
+ const changes=[]
+ for(const i of indices)if(proposed[i]&&selected[i]!==flag){changes.push([i,selected[i]]);selected[i]=flag}
+ if(changes.length)historyEdits.push([cursor,changes])
+ update()
+}
+function plane(flag){toggle(Array.from({length:area},(_,i)=>i+(cursor-rec.start)*area),flag)}
+function locationOf(e){
+ const b=e.currentTarget.getBoundingClientRect()
+ const x=Math.floor((e.clientX-b.left)*width/b.width),y=Math.floor((e.clientY-b.top)*height/b.height)
+ return x<0||x>=width||y<0||y>=height?-1:flat(cursor,y,x)
+}
+function paint(i){
+ if(i<0||!drag||!proposed[i]||selected[i]===drag.value)return
+ drag.changes.push([i,selected[i]])
+ selected[i]=drag.value;update()
+}
+for(const c of [src,dst]){
+ c.onpointermove=e=>{
+  const i=locationOf(e)
+  if(i<0)return
+  id("inspect").textContent="Z Y X   "+point(i).join(" · ")+"     CT "+ct[i]+"     label "+labels[i]
+  if(c===dst&&drag)paint(i)
+ }
+}
+dst.onpointerdown=e=>{
+ if(preview||e.button!==0)return
+ const i=locationOf(e)
+ if(i<0||!proposed[i])return
+ dst.setPointerCapture(e.pointerId)
+ drag={value:1-selected[i],changes:[]};paint(i)
+}
+dst.onpointerup=dst.onpointercancel=dst.onlostpointercapture=()=>{done();update()}
+id("accept").onclick=()=>plane(1);id("clear").onclick=()=>plane(0)
+id("reset").onclick=()=>{const top=historyEdits.pop();if(!top)return;for(const [i,val] of top[1])selected[i]=val;preview=false;go(top[0])}
+id("view").onclick=()=>{preview=!preview;update()}
+id("prev").onclick=()=>go(cursor-1);id("next").onclick=()=>go(cursor+1);id("seed").onclick=()=>go(rec.marked.find(i=>i>cursor)??rec.marked[0])
+slider.oninput=()=>go(Number(slider.value))
+document.onkeydown=e=>{if(e.target===slider)return;if(e.key==="ArrowLeft")go(cursor-1);if(e.key==="ArrowRight")go(cursor+1)}
+function selection(){
+ const zyx=[]
+ for(let i=0;i<selected.length;i++)if(selected[i])zyx.push(point(i))
+ return {proposal:rec.key,zyx}
+}
+id("save").onclick=()=>{
+ const data=selection()
+ if(!data.zyx.length)return
+ const blob=new Blob([JSON.stringify(data)],{type:"application/json"})
+ const link=document.createElement("a")
+ link.href=URL.createObjectURL(blob);link.download="selection.json";link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+ id("feedback").textContent="Selection prepared. Check the downloaded file."
+}
+update()
+</script>
+</html>

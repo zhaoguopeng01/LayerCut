@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="510" viewBox="0 0 820 510" role="img" aria-labelledby="title desc">
+<title id="title">Candidate edit agreement by region, one marked plane</title>
+<desc id="desc">Mean Dice is higher with guidance in six of seven full regions. Region E04-A favors copying. Only a fraction of the E06 reference is inside the available crop.</desc>
+<rect width="820" height="510" fill="#fcfcf9"/>
+<g font-family="system-ui, sans-serif" fill="#153344">
+<text x="28" y="37" font-size="22" font-weight="700">How well does one mark transfer to other planes?</text>
+<text x="28" y="64" font-size="14">Mean Dice by edit region. Each occupied plane serves once as the input.</text>
+<g font-size="13" font-weight="600">
+<text x="28" y="98">Region</text><text x="118" y="98">Seeds</text>
+<text x="606" y="98" fill="#526682">Copy</text><text x="693" y="98" fill="#006b58">Guided</text>
+</g>
+<path d="M200 109 V428" stroke="#d3dee0"/><text x="200" y="98" font-size="12" text-anchor="middle">0</text>
+<path d="M295.0 109 V428" stroke="#d3dee0"/><text x="295.0" y="98" font-size="12" text-anchor="middle">0.25</text>
+<path d="M390.0 109 V428" stroke="#d3dee0"/><text x="390.0" y="98" font-size="12" text-anchor="middle">0.5</text>
+<path d="M485.0 109 V428" stroke="#d3dee0"/><text x="485.0" y="98" font-size="12" text-anchor="middle">0.75</text>
+<path d="M580 109 V428" stroke="#d3dee0"/><text x="580" y="98" font-size="12" text-anchor="middle">1</text>
+<g font-size="14">
+<text x="28" y="136" font-weight="600">E04-A</text>
+<text x="138" y="136" text-anchor="middle">11</text>
+<path d="M481.32 131 H454.14" stroke="#a0b1bc" stroke-width="2.5"/>
+<circle cx="481.32" cy="131" r="5" fill="white" stroke="#526682" stroke-width="2"/>
+<circle cx="454.14" cy="131" r="5" fill="#006b58"/>
+<text x="606" y="136" fill="#526682">0.740</text>
+<text x="693" y="136" fill="#006b58" font-weight="650">0.669</text></g>
+<g font-size="14">
+<text x="28" y="175" font-weight="600">E04-B</text>
+<text x="138" y="175" text-anchor="middle">35</text>
+<path d="M362.08 170 H439.93" stroke="#a0b1bc" stroke-width="2.5"/>
+<circle cx="362.08" cy="170" r="5" fill="white" stroke="#526682" stroke-width="2"/>
+<circle cx="439.93" cy="170" r="5" fill="#006b58"/>
+<text x="606" y="175" fill="#526682">0.427</text>
+<text x="693" y="175" fill="#006b58" font-weight="650">0.631</text></g>
+<g font-size="14">
+<text x="28" y="214" font-weight="600">E05-A</text>
+<text x="138" y="214" text-anchor="middle">11</text>
+<path d="M453.97 209 H468.80" stroke="#a0b1bc" stroke-width="2.5"/>
+<circle cx="453.97" cy="209" r="5" fill="white" stroke="#526682" stroke-width="2"/>
+<circle cx="468.80" cy="209" r="5" fill="#006b58"/>
+<text x="606" y="214" fill="#526682">0.668</text>
+<text x="693" y="214" fill="#006b58" font-weight="650">0.707</text></g>
+<g font-size="14">
+<text x="28" y="253" font-weight="600">E05-B</text>
+<text x="138" y="253" text-anchor="middle">38</text>
+<path d="M284.36 248 H333.29" stroke="#a0b1bc" stroke-width="2.5"/>
+<circle cx="284.36" cy="248" r="5" fill="white" stroke="#526682" stroke-width="2"/>
+<circle cx="333.29" cy="248" r="5" fill="#006b58"/>
+<text x="606" y="253" fill="#526682">0.222</text>
+<text x="693" y="253" fill="#006b58" font-weight="650">0.351</text></g>
+<g font-size="14">
+<text x="28" y="292" font-weight="600">E07</text>
+<text x="138" y="292" text-anchor="middle">29</text>
+<path d="M394.71 287 H443.21" stroke="#a0b1bc" stroke-width="2.5"/>
+<circle cx="394.71" cy="287" r="5" fill="white" stroke="#526682" stroke-width="2"/>
+<circle cx="443.21" cy="287" r="5" fill="#006b58"/>
+<text x="606" y="292" fill="#526682">0.512</text>
+<text x="693" y="292" fill="#006b58" font-weight="650">0.640</text></g>
+<g font-size="14">
+<text x="28" y="331" font-weight="600">E08</text>
+<text x="138" y="331" text-anchor="middle">28</text>
+<path d="M358.81 326 H405.29" stroke="#a0b1bc" stroke-width="2.5"/>
+<circle cx="358.81" cy="326" r="5" fill="white" stroke="#526682" stroke-width="2"/>
+<circle cx="405.29" cy="326" r="5" fill="#006b58"/>
+<text x="606" y="331" fill="#526682">0.418</text>
+<text x="693" y="331" fill="#006b58" font-weight="650">0.540</text></g>
+<g font-size="14">
+<text x="28" y="370" font-weight="600">E09</text>
+<text x="138" y="370" text-anchor="middle">52</text>
+<path d="M390.45 365 H441.58" stroke="#a0b1bc" stroke-width="2.5"/>
+<circle cx="390.45" cy="365" r="5" fill="white" stroke="#526682" stroke-width="2"/>
+<circle cx="441.58" cy="365" r="5" fill="#006b58"/>
+<text x="606" y="370" fill="#526682">0.501</text>
+<text x="693" y="370" fill="#006b58" font-weight="650">0.636</text></g>
+<path d="M28 389 H765" stroke="#adbec1" stroke-dasharray="5 5"/>
+<g font-size="14">
+<text x="28" y="423" font-weight="600">E06*</text>
+<text x="138" y="423" text-anchor="middle">63</text>
+<path d="M275.12 418 H283.96" stroke="#a0b1bc" stroke-width="2.5"/>
+<circle cx="275.12" cy="418" r="5" fill="white" stroke="#526682" stroke-width="2"/>
+<circle cx="283.96" cy="418" r="5" fill="#006b58"/>
+<text x="606" y="423" fill="#526682">0.198</text>
+<text x="693" y="423" fill="#006b58" font-weight="650">0.221</text></g>
+<text x="28" y="463" font-size="13">* Only 290 of 459 E06 edits fall inside the available scan. The input planes are excluded from scoring.</text>
+<text x="28" y="485" font-size="13">These are repeated trials on proposed corrections. Anatomical correctness remains unverified.</text></g></svg>
